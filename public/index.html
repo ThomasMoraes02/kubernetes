@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K8s Example App - Kubernetes Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .env-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .env-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .env-item:last-child {
+            border-bottom: none;
+        }
+
+        .env-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .env-value {
+            color: #495057;
+            font-family: 'Courier New', monospace;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .status-healthy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            margin-top: 60px;
+        }
+
+        .api-endpoints {
+            display: grid;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .endpoint-method {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            color: #495057;
+            flex: 1;
+            margin: 0 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">☸️</div>
+            <h1>Kubernetes Demo App</h1>
+            <p class="subtitle">Aplicação de exemplo com TypeScript e Clean Architecture</p>
+        </header>
+
+        <div class="info-card">
+            <h2>🎯 Informações da Aplicação</h2>
+            <div id="appInfo" class="loading">
+                <div class="spinner"></div>
+                <p>Carregando informações...</p>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <h3>Escalabilidade</h3>
+                <p>Kubernetes permite escalar sua aplicação horizontalmente de forma automática, respondendo à demanda em tempo real.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <h3>Alta Disponibilidade</h3>
+                <p>Com self-healing e rolling updates, sua aplicação permanece disponível mesmo durante atualizações e falhas.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📦</div>
+                <h3>Containers</h3>
+                <p>Empacote sua aplicação com todas as dependências, garantindo consistência entre ambientes de dev, staging e produção.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔧</div>
+                <h3>Configuração Declarativa</h3>
+                <p>Defina o estado desejado e o Kubernetes cuida de manter sua aplicação sempre nesse estado.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🌐</div>
+                <h3>Service Discovery</h3>
+                <p>Kubernetes fornece DNS interno e load balancing automático entre seus pods.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔐</div>
+                <h3>Secrets e ConfigMaps</h3>
+                <p>Gerencie configurações e credenciais de forma segura e desacoplada do código.</p>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>🔌 API Endpoints</h2>
+            <div class="api-endpoints">
+                <div class="endpoint">
+                    <span class="endpoint-method">GET</span>
+                    <span class="endpoint-path">/health</span>
+                    <a href="/health" class="btn btn-secondary" style="padding: 8px 20px;" target="_blank">Test</a>
+                </div>
+                <div class="endpoint">
+                    <span class="endpoint-method">GET</span>
+                    <span class="endpoint-path">/healthz</span>
+                    <a href="/healthz" class="btn btn-secondary" style="padding: 8px 20px;" target="_blank">Test</a>
+                </div>
+                <div class="endpoint">
+                    <span class="endpoint-method">GET</span>
+                    <span class="endpoint-path">/readyz</span>
+                    <a href="/readyz" class="btn btn-secondary" style="padding: 8px 20px;" target="_blank">Test</a>
+                </div>
+                <div class="endpoint">
+                    <span class="endpoint-method">GET</span>
+                    <span class="endpoint-path">/api/info</span>
+                    <a href="/api/info" class="btn btn-secondary" style="padding: 8px 20px;" target="_blank">Test</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <a href="/api-docs" class="btn btn-primary">📚 API Documentation (Swagger)</a>
+            <a href="/health" class="btn btn-secondary">🏥 Health Check</a>
+        </div>
+
+        <footer>
+            <p>💜 Feito com TypeScript + Express + Clean Architecture</p>
+            <p>Por Carlos Ferreira</p>
+        </footer>
+    </div>
+
+    <script>
+        async function loadAppInfo() {
+            try {
+                const response = await fetch('/api/info');
+                const data = await response.json();
+                
+                const uptimeSeconds = Math.floor(data.uptime / 1000);
+                const uptimeMinutes = Math.floor(uptimeSeconds / 60);
+                const uptimeHours = Math.floor(uptimeMinutes / 60);
+                
+                let uptimeDisplay;
+                if (uptimeHours > 0) {
+                    uptimeDisplay = `${uptimeHours}h ${uptimeMinutes % 60}m`;
+                } else if (uptimeMinutes > 0) {
+                    uptimeDisplay = `${uptimeMinutes}m ${uptimeSeconds % 60}s`;
+                } else {
+                    uptimeDisplay = `${uptimeSeconds}s`;
+                }
+
+                document.getElementById('appInfo').innerHTML = `
+                    <div class="env-info">
+                        <div class="env-item">
+                            <span class="env-label">Nome da Aplicação:</span>
+                            <span class="env-value">${data.name}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Versão:</span>
+                            <span class="env-value">${data.version}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Ambiente:</span>
+                            <span class="env-value">${data.environment}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Mensagem:</span>
+                            <span class="env-value">${data.message}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Autor:</span>
+                            <span class="env-value">${data.author}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Cluster:</span>
+                            <span class="env-value">${data.clusterName}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Namespace:</span>
+                            <span class="env-value">${data.namespace}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Uptime:</span>
+                            <span class="env-value">${uptimeDisplay}</span>
+                        </div>
+                        <div class="env-item">
+                            <span class="env-label">Status:</span>
+                            <span class="status-badge status-healthy">✓ Healthy</span>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('appInfo').innerHTML = `
+                    <div class="env-info" style="border-left-color: #dc3545;">
+                        <p style="color: #dc3545;">❌ Erro ao carregar informações da aplicação</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Carrega as informações ao abrir a página
+        loadAppInfo();
+
+        // Atualiza as informações a cada 30 segundos
+        setInterval(loadAppInfo, 30000);
+    </script>
+</body>
+</html>

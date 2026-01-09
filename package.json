@@ -1,0 +1,44 @@
+{
+  "name": "k8s-app",
+  "version": "1.0.0",
+  "description": "Aplicação TypeScript de exemplo para Kubernetes com Clean Architecture",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "lint": "eslint . --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "test": "jest",
+    "docker:build": "docker build -t k8s-app:latest .",
+    "docker:run": "docker run -p 3000:3000 --env-file .env k8s-app:latest"
+  },
+  "keywords": [
+    "kubernetes",
+    "typescript",
+    "clean-architecture",
+    "docker"
+  ],
+  "author": "Carlos Ferreira",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "swagger-ui-express": "^5.0.0",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "winston": "^3.11.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.10.6",
+    "@types/swagger-ui-express": "^4.1.6",
+    "@typescript-eslint/eslint-plugin": "^6.17.0",
+    "@typescript-eslint/parser": "^6.17.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.3.3"
+  }
+}
