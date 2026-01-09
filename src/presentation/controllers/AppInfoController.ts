@@ -4,7 +4,7 @@ import { GetAppInfoUseCase } from '../../application/use-cases/GetAppInfoUseCase
 export class AppInfoController {
   constructor(private readonly getAppInfoUseCase: GetAppInfoUseCase) {}
 
-  async getInfo(req: Request, res: Response): Promise<void> {
+  async getInfo(_req: Request, res: Response): Promise<void> {
     try {
       const appInfo = this.getAppInfoUseCase.execute();
       res.status(200).json(appInfo);

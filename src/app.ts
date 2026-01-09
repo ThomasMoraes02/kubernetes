@@ -39,7 +39,7 @@ export class App {
 
     this.app.use('/', Routes.setup());
 
-    this.app.get('/', (req, res) => {
+    this.app.get('/', (_req, res) => {
       res.sendFile(path.join(__dirname, '../public', 'index.html'));
     });
   }

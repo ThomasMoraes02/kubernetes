@@ -10,7 +10,7 @@ export class HealthController {
     private readonly getReadinessStatusUseCase: GetReadinessStatusUseCase,
   ) {}
 
-  async getHealth(req: Request, res: Response): Promise<void> {
+  async getHealth(_req: Request, res: Response): Promise<void> {
     try {
       const healthStatus = await this.getHealthStatusUseCase.execute();
       const statusCode = healthStatus.status === 'healthy' ? 200 : 503;
@@ -24,7 +24,7 @@ export class HealthController {
     }
   }
 
-  async getLiveness(req: Request, res: Response): Promise<void> {
+  async getLiveness(_req: Request, res: Response): Promise<void> {
     try {
       const livenessStatus = await this.getLivenessStatusUseCase.execute();
       const statusCode = livenessStatus.status === 'ok' ? 200 : 500;
@@ -38,7 +38,7 @@ export class HealthController {
     }
   }
 
-  async getReadiness(req: Request, res: Response): Promise<void> {
+  async getReadiness(_req: Request, res: Response): Promise<void> {
     try {
       const readinessStatus = await this.getReadinessStatusUseCase.execute();
       const statusCode = readinessStatus.status === 'ok' ? 200 : 503;
