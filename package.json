@@ -1,6 +1,6 @@
 {
   "name": "k8s-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Aplicação TypeScript de exemplo para Kubernetes com Clean Architecture",
   "main": "dist/server.js",
   "scripts": {

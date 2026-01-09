@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-01-09
+
+### Changed
+- 🎨 Nova paleta de cores (azul/turquesa ao invés de roxo)
+- 🔖 Badge v2.0 no header da landing page
+- 📊 Versão atualizada para 2.0.0 em todos os arquivos
+- 🎯 Tema visual mais moderno e profissional
+
+### Updated
+- Landing page com novo esquema de cores (#00b4db e #0083b0)
+- Botões e elementos interativos com nova cor azul
+- Documentação Swagger atualizada para v2.0.0
+- ConfigMaps e variáveis de ambiente atualizadas
+
 ## [1.0.0] - 2026-01-09
 
 ### Added
