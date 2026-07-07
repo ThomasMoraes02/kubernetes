@@ -1,0 +1,57 @@
+# O que é esse arquivo?
+# Manifest de configuração do kind (Kubernetes IN Docker).
+# Define como criar um cluster Kubernetes local usando containers Docker como "máquinas".
+# Kind serve para criar clusters LOCALMENTE (dev/estudo). Jamais usado em produção.
+
+# O que significa cada campo?
+# kind: Cluster          -> tipo do recurso kind (criação de cluster)
+# apiVersion             -> versão da API do kind usada para interpretar esse arquivo
+# nodes                  -> lista de nós (máquinas) que compõem o cluster
+# role: control-plane    -> nó mestre: gerencia o cluster (API server, scheduler, etcd)
+# role: worker           -> nó de trabalho: onde os Pods das aplicações rodam
+
+# Como eu aplico?
+# kind create cluster --name fc-cluster --config k8s/kind.yaml
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker
+
+# Após criar o Cluster com seus 3 nodes eu posso executar: kubectl get nodes e o kind get clusters com apenas 1 cluster
+
+# O que é o control-plane?
+# É o "cérebro" do cluster. Não roda aplicações — ele gerencia tudo:
+# - API Server: recebe todos os comandos kubectl
+# - Scheduler: decide em qual worker cada Pod vai rodar
+# - etcd: banco de dados que armazena o estado do cluster
+# - Controller Manager: garante que o estado atual bate com o desejado
+
+# O que são os workers? São nodes? Quem gerencia eles? Pods ficam dentro nodes?
+# Workers SÃO nodes (máquinas). No kind, cada worker é um container Docker simulando uma máquina.
+# Quem gerencia os workers é o control-plane — ele decide o que roda em cada um.
+# Sim: Pods ficam dentro de nodes (workers). Um node pode ter vários Pods.
+
+# O que esse comando faz?
+# kubectl create deployment servidor-nginx --image=nginx:latest
+# Cria um Deployment chamado "servidor-nginx" usando a imagem nginx:latest.
+# Se eu fizer um kubectl get pods é criado 1 pod, porque?
+# Porque o padrão de réplicas é 1. O Deployment garante que 1 Pod esteja sempre rodando.
+
+# O que esse comando faz?
+# kubectl scale deployment servidor-nginx --replicas=4
+# Escala o Deployment para 4 réplicas.
+# Se eu fizer um kubectl get pods é criado 4 pods, porque?
+# O Deployment percebe que o estado atual (1 Pod) difere do desejado (4) e cria mais 3.
+# O scheduler distribui esses Pods entre os workers disponíveis.
+
+# O que esse comando faz?
+# kubectl get pods -o wide
+# Lista os Pods com informações extras: em qual NODE cada Pod foi alocado e seu IP interno.
+
+# Cluster seria um conjunto de EC2 na AWS e cada EC2 seria um node?
+# Exatamente! Na AWS, cada node do cluster é uma instância EC2.
+# No kind (local), cada node é um container Docker simulando essa EC2.
+# O conceito é o mesmo: cluster = conjunto de máquinas (nodes) gerenciadas pelo Kubernetes.

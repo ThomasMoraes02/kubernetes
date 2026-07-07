@@ -19,7 +19,7 @@
     "clean-architecture",
     "docker"
   ],
-  "author": "Carlos Ferreira",
+  "author": "Thomas Moraes",
   "license": "MIT",
   "dependencies": {
     "express": "^4.18.2",

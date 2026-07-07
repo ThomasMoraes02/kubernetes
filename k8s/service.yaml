@@ -1,0 +1,33 @@
+# O que é um Service?
+# É o objeto que expõe os Pods para receber tráfego de forma estável.
+# Pods morrem e nascem com IPs diferentes — o Service tem um IP/DNS fixo e balanceia
+# o tráfego entre todos os Pods saudáveis que tenham o label selecionado.
+
+apiVersion: v1          # Services pertencem à API core (v1), não ao grupo apps
+kind: Service
+metadata:
+  name: server-nginx-service   # nome único do Service no cluster
+spec:
+  selector:
+    app: nginx          # encaminha tráfego para Pods que tenham esse label (bate com o Deployment)
+  ports:
+    - protocol: TCP     # protocolo (TCP é o padrão para HTTP)
+      port: 8080          # porta que o SERVICE expõe (quem chama o Service usa essa porta)
+      targetPort: 80    # porta do CONTAINER para onde o tráfego é redirecionado
+  type: LoadBalancer    # tipo do Service:
+                        # ClusterIP   -> só acessível dentro do cluster (padrão)
+                        # NodePort    -> abre porta em cada node, acessível de fora
+                        # LoadBalancer-> provisiona load balancer externo (AWS/GCP/Azure)
+                        #               no kind/local fica em "pending" sem cloud provider
+
+# Como aplicar:
+# kubectl apply -f k8s/service.yaml
+# kubectl get services              -> lista os Services e seus IPs/portas
+# kubectl describe service server-nginx-service  -> detalhes e endpoints
+
+# No kind (local), para acessar um LoadBalancer use port-forward no Service (não no Pod):
+# kubectl port-forward service/server-nginx-service 8081:8080
+# Assim você acessa localhost:8081 e o Service balanceia entre os Pods automaticamente.
+
+# Deletar um service
+# Recupera os services e depois execute: kubectl delete service service-name-aqui

@@ -1,0 +1,43 @@
+apiVersion: apps/v1          # Versão da API do Kubernetes que define o tipo "Deployment".
+                              # Deployments pertencem ao grupo "apps", versão v1.
+
+kind: Deployment              # Diz ao Kubernetes que tipo de objeto está sendo criado.
+                              # Poderia ser "Pod", "Service", "StatefulSet", etc. Aqui é um Deployment.
+
+metadata:                     # Bloco de metadados: informações de identificação do objeto.
+  name: nodejs-app            # Nome único do Deployment dentro do namespace. É por esse nome
+                              # que você vai consultá-lo depois (ex: kubectl get deployment nodejs-app).
+  labels:                     # Etiquetas (tags) para organizar e identificar o Deployment.
+    app: nodejs-app           # Label "app=nodejs-app", usada para buscas e agrupamento.
+
+spec:                         # "spec" descreve o estado DESEJADO do Deployment (o que ele deve garantir).
+  replicas: 2                 # Quantidade de Pods idênticos que devem estar rodando sempre.
+                              # Se um cair, o Kubernetes cria outro até voltar a esse número.
+
+  selector:                   # Define como o Deployment identifica QUAIS Pods ele gerencia.
+    matchLabels:               # Ele vai procurar Pods que tenham a label abaixo.
+      app: nodejs-app          # Precisa ser IGUAL à label definida em template.metadata.labels,
+                              # senão o Deployment não reconhece os próprios Pods.
+
+  template:                   # Este bloco é o "molde" usado para criar cada Pod (réplica).
+    metadata:                 # Metadados que serão aplicados a cada Pod criado a partir do molde.
+      labels:                  # Label colocada em cada Pod, precisa bater com o "selector" acima.
+        app: nodejs-app
+
+    spec:                     # Especificação do que vai rodar DENTRO de cada Pod.
+      containers:              # Lista de containers que compõem o Pod (aqui, só um).
+        - name: nodejs-app      # Nome do container dentro do Pod (usado em logs, exec, etc).
+          image: minha-imagem/nodejs-app:1.0   # Imagem Docker que será baixada e executada.
+                                                 # Formato: repositório/imagem:tag.
+          ports:                # Portas que o container expõe internamente.
+            - containerPort: 3000   # A aplicação Node.js escuta na porta 3000 dentro do container.
+          env:                  # Variáveis de ambiente passadas para o container.
+            - name: DATABASE_URL         # Nome da variável de ambiente.
+              value: "postgres://..."    # Valor da variável (aqui, string de conexão do Postgres).
+          resources:            # Limites e pedidos de recursos de CPU/memória para o container.
+            requests:            # Quanto o container PEDE como mínimo garantido.
+              cpu: "250m"          # 250 millicores = 0.25 de um núcleo de CPU.
+              memory: "256Mi"      # 256 mebibytes de memória garantidos.
+            limits:              # Quanto o container pode usar NO MÁXIMO.
+              cpu: "500m"          # Até meio núcleo de CPU.
+              memory: "512Mi"      # Até 512 mebibytes de memória.

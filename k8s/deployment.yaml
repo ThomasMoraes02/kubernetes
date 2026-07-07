@@ -1,0 +1,67 @@
+# O que é um Deployment?
+# É um objeto do Kubernetes que descreve o estado desejado para rodar uma aplicação.
+# Você diz "quero 3 cópias do nginx rodando" e o Deployment garante isso — sempre.
+# Se um Pod morrer, o Deployment recria automaticamente. É para isso que ele existe.
+#
+# Ele é para o cluster ou para nodes?
+# O Deployment é declarado no CLUSTER (você envia via kubectl apply).
+# Mas os Pods que ele cria rodam DENTRO dos nodes (workers).
+# O control-plane decide em qual node cada Pod vai parar — você não escolhe.
+#
+# Nodes e Workers são a mesma coisa?
+# Sim. "Node" é o termo técnico do Kubernetes. "Worker" é o papel que ele exerce.
+# Todo worker é um node, mas o control-plane também é um node (só não roda seus Pods).
+# No kind: cada node é um container Docker. Na AWS: cada node é uma instância EC2.
+
+apiVersion: apps/v1   # versão da API para recursos de workload (Deployment, ReplicaSet)
+kind: Deployment      # tipo do objeto: queremos um Deployment
+metadata:
+  name: server-nginx-deployment   # nome único do Deployment no cluster
+spec:
+  replicas: 3                     # quantos Pods idênticos devem estar rodando ao mesmo tempo
+  selector:
+    matchLabels:
+      app: nginx                  # o Deployment gerencia Pods que tenham esse label
+  template:                       # template usado para criar cada Pod
+    metadata:
+      labels:
+        app: nginx                # label aplicado a cada Pod criado (deve bater com selector)
+    spec:
+      containers:
+      - name: nginx               # nome do container dentro do Pod
+        image: nginx:1.14.2       # imagem Docker usada (sempre prefira versão fixa, não :latest)
+        ports:
+        - containerPort: 80       # porta que o container expõe internamente (não publica para fora)
+
+# Como aplicar esse Deployment:
+# kubectl apply -f k8s/deployment.yaml
+# kubectl get deployments        -> lista os Deployments e quantas réplicas estão prontas
+# kubectl get pods               -> lista os Pods criados pelo Deployment
+# kubectl get pods -o wide       -> mostra em qual node cada Pod foi alocado
+
+# Deletar o Deployment (remove o Deployment e todos os seus Pods):
+# kubectl delete -f k8s/deployment.yaml
+
+# Deletar um pod manualmente:
+# kubectl get pods                                          -> lista os Pods e seus nomes
+# kubectl delete pod server-nginx-deployment-xxxx-yyyy     -> deleta aquele Pod
+# O Deployment percebe que perdeu uma réplica e recria um novo Pod imediatamente.
+# Isso demonstra o conceito de "self-healing" do Kubernetes.
+
+# O que é port-forward?
+# kubectl port-forward pod/server-nginx-deployment-6c5f67b5f7-pr7pf 8080:80
+# Cria um túnel temporário entre sua máquina local e um Pod específico dentro do cluster.
+# Você acessa localhost:8080 e o tráfego é redirecionado para a porta 80 do Pod.
+# Útil para debug — não é para produção. Se o Pod morrer, o túnel cai.
+
+# O que é um Service?
+# O port-forward funciona para 1 Pod específico — se ele morrer, você perde o acesso.
+# O Service é um objeto permanente que expõe um conjunto de Pods via um IP/DNS estável.
+# Ele usa os labels (app: nginx) para encontrar os Pods e balancear o tráfego entre eles.
+#
+# Tipos principais:
+# ClusterIP   -> expõe o Service apenas DENTRO do cluster (padrão). Outros Pods acessam,
+#                mas você não consegue acessar de fora (sem port-forward ou Ingress).
+# NodePort    -> abre uma porta em cada node do cluster. Acessível de fora, mas não ideal.
+# LoadBalancer-> provisiona um load balancer externo (AWS ELB, GCP LB). Usado em produção.
+#                No kind/local, fica em "pending" pois não há cloud provider configurado.
